@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CharizardMC — Server Minecraft</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fire1: #FF6B00;
+    --fire2: #FF9500;
+    --fire3: #FFD000;
+    --dark: #0A0A0F;
+    --dark2: #12121A;
+    --dark3: #1A1A28;
+    --text: #F0E8D8;
+    --text2: #A89880;
+    --glow: 0 0 30px rgba(255,107,0,0.4);
+    --glow2: 0 0 60px rgba(255,107,0,0.2);
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    overflow-x: hidden;
+  }
+
+  /* ── PARTICELLE FUOCO ────────────────────────── */
+  #particles {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    bottom: -20px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--fire1);
+    animation: rise linear infinite;
+    opacity: 0;
+  }
+  @keyframes rise {
+    0%   { transform: translateY(0) scale(1); opacity: 0.8; }
+    50%  { opacity: 0.5; }
+    100% { transform: translateY(-100vh) scale(0); opacity: 0; }
+  }
+
+  /* ── NAVBAR ──────────────────────────────────── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 3rem;
+    background: linear-gradient(to bottom, rgba(10,10,15,0.95), transparent);
+    backdrop-filter: blur(4px);
+  }
+  .nav-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.3rem;
+    color: var(--fire2);
+    text-shadow: var(--glow);
+    letter-spacing: 2px;
+  }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a {
+    color: var(--text2);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: color 0.3s, text-shadow 0.3s;
+  }
+  .nav-links a:hover {
+    color: var(--fire2);
+    text-shadow: var(--glow);
+  }
+
+  /* ── HERO ────────────────────────────────────── */
+  #home {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    z-index: 1;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 100%, rgba(255,107,0,0.15) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 50% 80%, rgba(255,149,0,0.08) 0%, transparent 60%);
+    z-index: -1;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.85rem;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--fire2);
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(3rem, 10vw, 7rem);
+    font-weight: 900;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--fire3) 0%, var(--fire2) 40%, var(--fire1) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 0 40px rgba(255,107,0,0.5));
+    animation: fadeUp 0.8s 0.2s ease both;
+    margin-bottom: 0.5rem;
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 3vw, 1.6rem);
+    color: var(--text2);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    animation: fadeUp 0.8s 0.4s ease both;
+    margin-bottom: 3rem;
+  }
+
+  .ip-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    background: rgba(255,107,0,0.08);
+    border: 1px solid rgba(255,107,0,0.3);
+    border-radius: 4px;
+    padding: 1rem 2rem;
+    animation: fadeUp 0.8s 0.6s ease both;
+    cursor: pointer;
+    transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+    position: relative;
+  }
+  .ip-box:hover {
+    background: rgba(255,107,0,0.15);
+    border-color: var(--fire2);
+    box-shadow: var(--glow);
+  }
+  .ip-label {
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--fire2);
+  }
+  .ip-address {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 2px;
+  }
+  .ip-copy {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    color: var(--fire1);
+    opacity: 0;
+    transition: opacity 0.3s;
+    position: absolute;
+    bottom: -1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .ip-box:hover .ip-copy { opacity: 1; }
+
+  .hero-cta {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 3rem;
+    animation: fadeUp 0.8s 0.8s ease both;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.9rem 2.2rem;
+    border-radius: 3px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: all 0.3s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--fire1), var(--fire2));
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(255,107,0,0.4);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(255,107,0,0.6);
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .btn-secondary:hover {
+    border-color: var(--fire2);
+    color: var(--fire2);
+    box-shadow: var(--glow);
+    transform: translateY(-2px);
+  }
+
+  /* ── DIVISORE FIAMMA ─────────────────────────── */
+  .flame-divider {
+    width: 100%;
+    text-align: center;
+    padding: 2rem 0;
+    font-size: 2rem;
+    letter-spacing: 1rem;
+    color: var(--fire1);
+    opacity: 0.4;
+  }
+
+  /* ── SEZIONI ─────────────────────────────────── */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 2rem;
+  }
+  .section-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  .section-tag {
+    font-size: 0.8rem;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--fire2);
+    margin-bottom: 0.8rem;
+  }
+  .section-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    background: linear-gradient(135deg, var(--fire3), var(--fire1));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1.5rem;
+  }
+  .section-text {
+    color: var(--text2);
+    line-height: 1.8;
+    max-width: 650px;
+    font-size: 1.05rem;
+  }
+
+  /* ── COME CONNETTERSI ────────────────────────── */
+  #connetti { background: var(--dark2); }
+
+  .steps {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+    background: rgba(255,107,0,0.04);
+    border: 1px solid rgba(255,107,0,0.15);
+    border-radius: 6px;
+    padding: 1.5rem;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .step:hover {
+    border-color: rgba(255,107,0,0.4);
+    box-shadow: var(--glow2);
+  }
+  .step-num {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--fire1), var(--fire2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.3rem;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 0 20px rgba(255,107,0,0.4);
+  }
+  .step-content h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 0.4rem;
+    color: var(--text);
+  }
+  .step-content p { color: var(--text2); line-height: 1.6; }
+  .step-content code {
+    display: inline-block;
+    background: rgba(255,107,0,0.12);
+    border: 1px solid rgba(255,107,0,0.3);
+    border-radius: 3px;
+    padding: 0.2rem 0.6rem;
+    font-family: monospace;
+    font-size: 1rem;
+    color: var(--fire2);
+    margin-top: 0.5rem;
+  }
+
+  /* ── DISCORD ─────────────────────────────────── */
+  #discord { background: var(--dark3); }
+
+  .discord-card {
+    margin-top: 3rem;
+    background: linear-gradient(135deg, #1a1a30, #12122a);
+    border: 1px solid rgba(88,101,242,0.3);
+    border-radius: 12px;
+    padding: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 3rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .discord-card:hover {
+    border-color: rgba(88,101,242,0.6);
+    box-shadow: 0 0 40px rgba(88,101,242,0.15);
+  }
+  .discord-card::before {
+    content: '';
+    position: absolute;
+    top: -50%; right: -20%;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(88,101,242,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .discord-icon {
+    font-size: 5rem;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 20px rgba(88,101,242,0.5));
+  }
+  .discord-info h3 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.8rem;
+    color: #7289da;
+    margin-bottom: 0.8rem;
+  }
+  .discord-info p { color: var(--text2); margin-bottom: 1.5rem; line-height: 1.7; }
+  .btn-discord {
+    background: #5865F2;
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(88,101,242,0.4);
+  }
+  .btn-discord:hover {
+    background: #4752C4;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(88,101,242,0.5);
+  }
+
+  /* ── FOOTER ──────────────────────────────────── */
+  footer {
+    position: relative;
+    z-index: 1;
+    background: var(--dark);
+    border-top: 1px solid rgba(255,107,0,0.1);
+    padding: 2rem;
+    text-align: center;
+  }
+  .footer-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.1rem;
+    color: var(--fire2);
+    margin-bottom: 0.5rem;
+  }
+  .footer-text { color: var(--text2); font-size: 0.9rem; }
+
+  /* ── ANIMAZIONI ──────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── TOAST COPIA ─────────────────────────────── */
+  #toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--fire1);
+    color: #fff;
+    padding: 0.7rem 1.5rem;
+    border-radius: 4px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    font-size: 0.9rem;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 999;
+    pointer-events: none;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 700px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { gap: 1rem; }
+    .discord-card { flex-direction: column; text-align: center; gap: 1.5rem; }
+    .step { grid-template-columns: 1fr; }
+    .step-num { margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Particelle -->
+<div id="particles"></div>
+
+<!-- Toast -->
+<div id="toast">✓ IP copiato!</div>
+
+<!-- Navbar -->
+<nav>
+  <div class="nav-logo">CharizardMC</div>
+  <div class="nav-links">
+    <a href="#home">Home</a>
+    <a href="#connetti">Connettiti</a>
+    <a href="#discord">Discord</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-eyebrow">✦ Server Minecraft Italiano ✦</div>
+  <h1 class="hero-title">CharizardMC</h1>
+  <p class="hero-sub">L'avventura ti aspetta</p>
+
+  <div class="ip-box" onclick="copiaIP()">
+    <div>
+      <div class="ip-label">IP Server</div>
+      <div class="ip-address">charizardmc.ddns.net</div>
+    </div>
+    <div class="ip-copy">Clicca per copiare</div>
+  </div>
+
+  <div class="hero-cta">
+    <a href="#connetti" class="btn btn-primary">🎮 Connettiti ora</a>
+    <a href="#discord" class="btn btn-secondary">💬 Discord</a>
+  </div>
+</section>
+
+<!-- COME CONNETTERSI -->
+<section id="connetti">
+  <div class="section-inner">
+    <div class="section-tag reveal">Guida</div>
+    <h2 class="section-title reveal">Come connettersi</h2>
+    <p class="section-text reveal">Seguire questi semplici passaggi per entrare nel server. In pochi minuti sarai pronto a giocare!</p>
+
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h3>Scarica Minecraft</h3>
+          <p>Assicurati di avere Minecraft Java Edition installato sul tuo PC. La versione consigliata per il nostro server è la <strong>1.8.9</strong>.</p>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h3>Aggiungi il server</h3>
+          <p>Avvia Minecraft, vai su <strong>Multigiocatore → Aggiungi server</strong> e inserisci il nostro indirizzo:</p>
+          <code>charizardmc.ddns.net</code>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h3>Entra e registrati</h3>
+          <p>Clicca su Connetti, entra nel server e registra il tuo account con il comando:</p>
+          <code>/register /registrati &lt;password&gt; &lt;password&gt;lt;password/registrati &lt;password&gt; &lt;password&gt;gt; /registrati &lt;password&gt; &lt;password&gt;lt;password/registrati &lt;password&gt; &lt;password&gt;gt;</code>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h3>Goditi il gioco!</h3>
+          <p>Sei dentro! Esplora la lobby, parla con gli altri giocatori e divertiti. Per i prossimi accessi usa semplicemente <code>/login &lt;password&gt;</code>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DISCORD -->
+<section id="discord">
+  <div class="section-inner">
+    <div class="section-tag reveal">Community</div>
+    <h2 class="section-title reveal">Unisciti alla community</h2>
+    <p class="section-text reveal">Entra nel nostro Discord per restare aggiornato, parlare con lo staff e conoscere gli altri giocatori.</p>
+
+    <div class="discord-card reveal">
+      <div class="discord-icon">💬</div>
+      <div class="discord-info">
+        <h3>CharizardMC Discord</h3>
+        <p>Annunci, supporto, eventi e tanto altro. La nostra community ti aspetta! Entra subito e presentati nel canale dedicato.</p>
+        <a href="https://discord.gg/xF9dH64hBM" target="_blank" class="btn btn-discord">Entra nel Discord →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">CharizardMC</div>
+  <p class="footer-text">charizardmc.ddns.net &nbsp;•&nbsp; Server Minecraft Italiano</p>
+</footer>
+
+<script>
+// Particelle fuoco
+const container = document.getElementById('particles');
+for (let i = 0; i < 40; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random() * 6 + 3;
+  const colors = ['#FF6B00','#FF9500','#FFD000','#FF4500'];
+  p.style.cssText = `
+    left: ${Math.random() * 100}%;
+    width: ${size}px;
+    height: ${size}px;
+    background: ${colors[Math.floor(Math.random() * colors.length)]};
+    animation-duration: ${Math.random() * 6 + 4}s;
+    animation-delay: ${Math.random() * 5}s;
+    opacity: 0;
+  `;
+  container.appendChild(p);
+}
+
+// Scroll reveal
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Copia IP
+function copiaIP() {
+  navigator.clipboard.writeText('charizardmc.ddns.net').then(() => {
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+  });
+}
+</script>
+</body>
+</html>
